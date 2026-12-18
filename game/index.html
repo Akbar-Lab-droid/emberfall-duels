@@ -654,6 +654,13 @@ function render(){
   $("sc-turn").textContent = G.turn;
   $("sc-dmg").textContent = G.stats.dmg;
   $("sc-cards").textContent = G.stats.cards;
+  // call out a winning attack so a new duelist never misses lethal
+  if(G.active === "you" && !G.over && !G.attacker && !G.pendingTarget){
+    const readyAtk = G.you.board.filter(m => !m.sick && !m.attacked).reduce((t,m) => t + m.atk, 0);
+    const guardsUp = G.foe.board.some(m => (m.kw || []).includes("guard"));
+    if(!guardsUp && readyAtk >= G.foe.hp && G.foe.hp > 0)
+      hint(`⚔ Lethal! Your ready allies deal ${readyAtk} — enough to finish Morvain (${G.foe.hp} ♥). Attack him!`);
+  }
   bindClicks();
 }
 function floater(rowId, text, color){
